@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Ledger - Accounting-Web{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4>Transaction Ledger</h4>
+                <span class="badge bg-primary">{{ month }}</span>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Category</th>
+                                <th>Note</th>
+                                <th>Type</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for txn in txns %}
+                            <tr>
+                                <td>{{ txn.ts.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td class="{% if txn.is_income %}text-success{% else %}text-danger{% endif %}">
+                                    ${{ "%.2f"|format(txn.amount_cents / 100) }}
+                                </td>
+                                <td>{{ txn.category.title() }}</td>
+                                <td>{{ txn.note or '-' }}</td>
+                                <td>
+                                    <span class="badge bg-{% if txn.is_income %}success{% else %}danger{% endif %}">
+                                        {% if txn.is_income %}Income{% else %}Expense{% endif %}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">No transactions found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Add Transaction</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('ledger.add_txn') }}">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.amount.label(class="form-label") }}
+                        {{ form.amount(class="form-control") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.category.label(class="form-label") }}
+                        {{ form.category(class="form-select") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.note.label(class="form-label") }}
+                        {{ form.note(class="form-control") }}
+                    </div>
+                    <div class="mb-3 form-check">
+                        {{ form.is_income(class="form-check-input") }}
+                        {{ form.is_income.label(class="form-check-label") }}
+                    </div>
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('ledger.budget') }}" class="btn btn-outline-primary">Budget Management</a>
+                    <a href="{{ url_for('ledger.report') }}" class="btn btn-outline-info" target="_blank">View Report (JSON)</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

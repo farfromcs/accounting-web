@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Budget - Accounting-Web{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>Budget Overview</h4>
+            </div>
+            <div class="card-body">
+                {% if budget_data %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Budget</th>
+                                <th>Spent</th>
+                                <th>Remaining</th>
+                                <th>Progress</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for data in budget_data %}
+                            <tr>
+                                <td>{{ data.budget.category.title() }}</td>
+                                <td>${{ "%.2f"|format(data.budget.amount_cents / 100) }}</td>
+                                <td>${{ "%.2f"|format(data.spent_cents / 100) }}</td>
+                                <td class="{% if (data.budget.amount_cents - data.spent_cents) < 0 %}text-danger{% else %}text-success{% endif %}">
+                                    ${{ "%.2f"|format((data.budget.amount_cents - data.spent_cents) / 100) }}
+                                </td>
+                                <td>
+                                    <div class="progress">
+                                        <div class="progress-bar {% if data.spent_percentage > 100 %}bg-danger{% elif data.spent_percentage > 80 %}bg-warning{% else %}bg-success{% endif %}" 
+                                             style="width: {{ [data.spent_percentage, 100]|min }}%">
+                                            {{ "%.1f"|format(data.spent_percentage) }}%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted">
+                    <p>No budgets set yet. Create your first budget below.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Set Budget</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('ledger.set_budget') }}">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.category.label(class="form-label") }}
+                        {{ form.category(class="form-select") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.amount.label(class="form-label") }}
+                        {{ form.amount(class="form-control") }}
+                    </div>
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5>Navigation</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('ledger.index') }}" class="btn btn-outline-primary">Back to Ledger</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
